@@ -46,7 +46,7 @@ local HttpService = game:GetService("HttpService")
 local CoreGui = game:GetService("CoreGui")
 local LocalPlayer = Players.LocalPlayer
 
-local Library = { Version = "1.0.0", Windows = {} }
+local Library = { Version = "1.0.1", Windows = {} }
 
 local EASE_OUT = Enum.EasingStyle.Quint
 local EASE_BACK = Enum.EasingStyle.Back
@@ -805,7 +805,8 @@ local function newPage(win, parent)
 	local holder = new("CanvasGroup", { Name = "Page", BackgroundTransparency = 1, Size = FULL, Visible = false, Parent = parent })
 	local scroll = new("ScrollingFrame", {
 		BackgroundTransparency = 1, BorderSizePixel = 0, Size = FULL, CanvasSize = UDim2.new(),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 3, ScrollingDirection = Enum.ScrollingDirection.Y, Parent = holder,
+		AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 5, ScrollingDirection = Enum.ScrollingDirection.Y,
+		ScrollingEnabled = true, Parent = holder,
 	})
 	win:Paint(scroll, { ScrollBarImageColor3 = "Accent" })
 	list(scroll, 8)
@@ -1584,17 +1585,28 @@ function Controls:AddSection(o)
 
 	local sec = setmetatable({ _win = win, _container = body, _reg = self._reg, Frame = outer }, Section)
 	local open = not o.Collapsed
-	local function target() return HEAD + (open and lay.AbsoluteContentSize.Y + 14 or 0) end
+
+	-- FIX: AbsoluteContentSize is in real pixels (after UIScale), while Size
+	-- offsets are in UI-local units -> divide by the current scale.
+	local function target()
+		local s = math.max(win._uiscale.Scale, 0.01)
+		return HEAD + (open and (lay.AbsoluteContentSize.Y / s + 14) or 0)
+	end
 	local function set(v, instant)
 		open = v
 		-- [FX 20] accordion expand/collapse, [FX 21] arrow rotation
-		win:Set(outer, { Size = UDim2.new(1, 0, 0, target()) }, instant, 0.35, EASE_OUT)
+		win:Set(outer, { Size = UDim2.new(1, 0, 0, math.ceil(target())) }, instant, 0.35, EASE_OUT)
 		win:Set(arrow, { Rotation = open and 90 or 0 }, instant, 0.3, EASE_BACK)
 	end
 	set(open, true)
-	lay:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		if open then outer.Size = UDim2.new(1, 0, 0, target()) end
-	end)
+
+	local function resync()
+		if open then outer.Size = UDim2.new(1, 0, 0, math.ceil(target())) end
+	end
+	lay:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(resync)
+	win._uiscale:GetPropertyChangedSignal("Scale"):Connect(resync)
+	task.defer(resync)
+
 	head.MouseButton1Click:Connect(function() set(not open) end)
 	head.MouseEnter:Connect(function() win:Tween(bar, 0.2, { Size = UDim2.fromOffset(5, HEAD - 12), Position = UDim2.fromOffset(0, 6) }) end)
 	head.MouseLeave:Connect(function() win:Tween(bar, 0.2, { Size = UDim2.fromOffset(3, HEAD - 16), Position = UDim2.fromOffset(0, 8) }) end)
@@ -2083,5 +2095,5 @@ function Window:ListPresets()
 end
 
 
-
 return Library
+ 
