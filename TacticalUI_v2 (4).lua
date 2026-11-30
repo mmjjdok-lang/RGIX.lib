@@ -4172,49 +4172,6 @@ if RUN_EXAMPLE then
 	----------------------------------------------------------------
 	win:AddAnimationTab({ Title = "Walks", Kind = "Animation", Icon = "footprints" })
 	win:AddAnimationTab({ Title = "Dances", Kind = "Emote", Icon = "music" })
-	win:AddAvatarHub({ Title = "Avatar Hub", Icon = "user" })
 
-	----------------------------------------------------------------
-	-- TAB 5: SYSTEM  (theme, presets, search, collapsible sections, toasts, modal, skeleton)
-	----------------------------------------------------------------
-	local sys = win:AddTab({ Title = "System", Icon = "settings" })
-	local look = sys:AddSection({ Title = "Interface", Icon = "monitor" })
-	look:AddDropdown({ Title = "Theme", Options = { "Tactical", "Desert", "Stealth" }, Default = "Tactical", Callback = function(v) win:SetTheme(v) end })
-
-	local cfg = sys:AddSection({ Title = "Config Presets", Icon = "save" })
-	cfg:AddButton({ Title = "Save Preset 'default'", Icon = "save", Callback = function()
-		win:SavePreset("default")
-		win:Notify({ Title = "SAVED", Content = "Preset 'default' saved.", Type = "success" })
-	end })
-	cfg:AddButton({ Title = "Load Preset 'default'", Icon = "folder-open", Callback = function()
-		local ok = win:LoadPreset("default")
-		win:Notify({ Title = ok and "LOADED" or "NOT FOUND", Content = ok and "Preset applied." or "Save a preset first.", Type = ok and "success" or "warning" })
-	end })
-
-	local fx = sys:AddSection({ Title = "Notifications & Dialogs", Icon = "bell" })
-	fx:AddButton({ Title = "Info Toast", Icon = "info", Callback = function() win:Notify({ Title = "INFO", Content = "Systems nominal.", Type = "info" }) end })
-	fx:AddButton({ Title = "Warning Toast", Icon = "triangle-alert", Callback = function() win:Notify({ Title = "WARNING", Content = "Hostile contact detected nearby.", Type = "warning", Duration = 5 }) end })
-	fx:AddButton({ Title = "Error Toast", Icon = "octagon-x", Callback = function() win:Notify({ Title = "ERROR", Content = "Link to command lost.", Type = "error" }) end })
-	fx:AddButton({ Title = "Open Dialog", Icon = "message-square", Callback = function()
-		win:Dialog({ Title = "Transmission", Content = "Incoming encrypted message. Accept?", Type = "info", Buttons = {
-			{ Text = "Decline" },
-			{ Text = "Accept", Style = "primary", Callback = function() win:Notify({ Title = "ACCEPTED", Type = "success", Duration = 2 }) end },
-		} })
-	end })
-
-	local flt = sys:AddSection({ Title = "Search & Filter", Icon = "search", Collapsed = true })
-	flt:AddSearch({ Placeholder = "filter toggles below…" })
-	for _, n in ipairs({ "Night Vision", "Thermal Overlay", "Radar Ping", "Auto Reload", "Silent Steps", "Compass HUD" }) do
-		flt:AddToggle({ Title = n })
-	end
-
-	local ld = sys:AddSection({ Title = "Skeleton Loading", Icon = "loader" })
-	local skel
-	ld:AddButton({ Title = "Show / Hide Skeleton", Icon = "loader", Callback = function()
-		if skel then skel.Stop() skel = nil else skel = ld:AddSkeleton({ Lines = 3 }) end
-	end })
-
-	win:Notify({ Title = "TACTICAL UI", Content = "Online. Press RightShift to toggle the window.", Type = "success", Duration = 5 })
-end
 
 return Library
